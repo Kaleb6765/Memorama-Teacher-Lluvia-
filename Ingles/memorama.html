@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memorama: Active vs Passive Voice</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f0f4f7;
+    text-align: center;
+    padding: 20px;
+  }
+  h1 {
+    margin-bottom: 20px;
+    color: #333;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 200px);
+    gap: 15px;
+    justify-content: center;
+  }
+  .card {
+    width: 200px;
+    height: 120px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s;
+    transform-style: preserve-3d;
+  }
+  .card.flipped .card-inner {
+    transform: rotateY(180deg);
+  }
+  .card-front, .card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  .card-front {
+    background: #2c3e50;
+    color: #2c3e50; /* hidden text */
+  }
+  .card-back {
+    background: #ecf0f1;
+    color: #2c3e50;
+    transform: rotateY(180deg);
+  }
+  .card.matched .card-back {
+    background: #27ae60;
+    color: white;
+  }
+  #winMessage {
+    margin-top: 20px;
+    font-size: 20px;
+    color: #27ae60;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<h1>Memorama: Active vs Passive Voice</h1>
+<div class="grid" id="grid"></div>
+<div id="winMessage">🎉 ¡Felicidades! Encontraste todas las parejas.</div>
+
+<script>
+const pairs = [
+  ["The chef cooks the meal every day.", "The meal is cooked every day by the chef."],
+  ["The teacher explained the grammar rule.", "The grammar rule was explained by the teacher."],
+  ["The company will build a new school next year.", "A new school will be built by the company next year."],
+  ["People speak English in many countries.", "English is spoken in many countries."],
+  ["The mechanic repaired the broken car.", "The broken car was repaired by the mechanic."],
+  ["They are painting the classroom now.", "The classroom is being painted now."],
+  ["Someone stole my backpack yesterday.", "My backpack was stolen yesterday."],
+  ["The students have completed their homework.", "Their homework has been completed by the students."],
+  ["The police caught the thief last night.", "The thief was caught by the police last night."],
+  ["The doctor will check your blood pressure.", "Your blood pressure will be checked by the doctor."],
+  ["They are watching the soccer match on TV.", "The soccer match is being watched on TV."],
+  ["Someone has cleaned the classroom.", "The classroom has been cleaned."]
+];
+
+// Preparar cartas
+let cardsArray = [];
+pairs.forEach(pair => {
+  cardsArray.push({text: pair[0], pairId: pair[0]});
+  cardsArray.push({text: pair[1], pairId: pair[0]});
+});
+cardsArray.sort(() => 0.5 - Math.random());
+
+const grid = document.getElementById('grid');
+let firstCard = null;
+let secondCard = null;
+let lockBoard = false;
+let matches = 0;
+
+cardsArray.forEach((cardData, index) => {
+  const card = document.createElement('div');
+  card.classList.add('card');
+  card.dataset.pairId = cardData.pairId;
+  card.dataset.index = index;
+
+  const cardInner = document.createElement('div');
+  cardInner.classList.add('card-inner');
+
+  const cardFront = document.createElement('div');
+  cardFront.classList.add('card-front');
+  cardFront.textContent = cardData.text; // front has hidden text
+
+  const cardBack = document.createElement('div');
+  cardBack.classList.add('card-back');
+  cardBack.textContent = cardData.text;
+
+  cardInner.appendChild(cardFront);
+  cardInner.appendChild(cardBack);
+  card.appendChild(cardInner);
+  grid.appendChild(card);
+
+  card.addEventListener('click', () => {
+    if (lockBoard || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+    card.classList.add('flipped');
+
+    if (!firstCard) {
+      firstCard = card;
+    } else {
+      secondCard = card;
+      lockBoard = true;
+
+      if (firstCard.dataset.pairId === secondCard.dataset.pairId) {
+        firstCard.classList.add('matched');
+        secondCard.classList.add('matched');
+        resetBoard();
+        matches += 1;
+        if (matches === pairs.length) {
+          document.getElementById('winMessage').style.display = 'block';
+        }
+      } else {
+        setTimeout(() => {
+          firstCard.classList.remove('flipped');
+          secondCard.classList.remove('flipped');
+          resetBoard();
+        }, 1000);
+      }
+    }
+  });
+});
+
+function resetBoard() {
+  [firstCard, secondCard, lockBoard] = [null, null, false];
+}
+</script>
+
+</body>
+</html>
